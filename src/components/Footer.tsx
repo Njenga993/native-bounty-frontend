@@ -33,7 +33,7 @@ const Footer = () => (
       </div>
     </div>
     <div className="wrap foot__end">
-      <span>© {new Date().getFullYear()} Native Bounty</span>
+      <span>© {Math.max(2027, new Date().getFullYear())} Native Bounty</span>
       <a href="https://njenga993.github.io/kspace/" target="_blank" rel="noopener noreferrer">
         Designed by Kspace
       </a>
