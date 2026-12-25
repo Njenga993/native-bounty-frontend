@@ -1,0 +1,59 @@
+name: Build and deploy to cPanel
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: list what would change, upload nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Never let two uploads run at the same time
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - name: Check types
+        run: npx tsc -p tsconfig.app.json --noEmit
+      - run: npm run build
+
+      - name: Note missing FTP secrets
+        if: github.ref == 'refs/heads/main' && (env.FTP_SERVER == '' || env.FTP_USERNAME == '' || env.FTP_PASSWORD == '')
+        run: echo "::warning::Built, but not uploaded. Add FTP_SERVER, FTP_USERNAME and FTP_PASSWORD in the repository secrets."
+
+      - name: Upload to cPanel
+        if: github.ref == 'refs/heads/main' && env.FTP_SERVER != '' && env.FTP_USERNAME != '' && env.FTP_PASSWORD != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ env.FTP_SERVER }}
+          username: ${{ env.FTP_USERNAME }}
+          password: ${{ env.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          # "./" is the folder the FTP account opens in (see README)
+          server-dir: ./
+          dry-run: ${{ inputs.dry_run || false }}
