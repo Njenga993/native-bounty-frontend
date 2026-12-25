@@ -1,73 +1,30 @@
-# React + TypeScript + Vite
+# Native Bounty
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Website for Native Bounty. React, TypeScript and Vite.
 
-Currently, two official plugins are available:
+    npm install
+    npm run dev       # work on the site
+    npm run build     # production build in dist/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Contact details, baskets, crops and most lists are in `src/data/site.ts`.
 
-## React Compiler
+## Deployment
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Every push to `main` builds the site and uploads `dist/` to cPanel
+(`.github/workflows/deploy.yml`). Pull requests are built but not uploaded.
 
-## Expanding the ESLint configuration
+### One-time setup
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+1. In cPanel, open **FTP Accounts** and create an account, for example `deploy`.
+   Set **Directory** to the website's own folder (`public_html` for the main domain).
+   cPanel suggests `public_html/deploy`; remove the `/deploy` part.
+2. In GitHub, open **Settings > Secrets and variables > Actions** and add three
+   repository secrets:
+   - `FTP_SERVER`: the server name shown under "Configure FTP Client" in cPanel
+   - `FTP_USERNAME`: the full name, for example `deploy@nativebounty.co.ke`
+   - `FTP_PASSWORD`: that account's password
+3. Open **Actions > Build and deploy to cPanel > Run workflow**. Leave "Dry run"
+   ticked first to see what would change, then run it again unticked to go live.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+The upload replaces `index.html` and `.htaccess` in that folder, so back up an
+existing site first. It only removes files that it uploaded itself.

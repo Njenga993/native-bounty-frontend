@@ -1,54 +1,29 @@
 import SEO from "../components/SEO";
 import Hero from "../components/Hero";
-import Problem from "../components/Problem";
-import HowItWorks from "../components/HowItWorks";
-import Operations from "../components/Operations";
+import CropList from "../components/CropList";
 import BasketTiers from "../components/BasketTiers";
-// import Coverage from "../components/Coverage";
-// import Features from "../components/Features";
-// import HowItWorks from "../components/HowItWorks";
-// import Stats from "../components/Stats";
-// import Testimonials from "../components/Testimonials";
-// import CTA from "../components/CTA";
-// import Footer from "../components/Footer";
-import "../styles/home.css";
+import HowItWorks from "../components/HowItWorks";
+import Problem from "../components/Problem";
+import ClosingCta from "../components/ClosingCta";
 
-const Home = () => {
-  return (
-    <>
-      {/* ✅ SEO: Must sit outside <main> so Helmet can hoist it into <head> */}
-      <SEO page="home" />
-
-      <main id="main-content" aria-label="Native Bounty home page">
-        {/* ── Hero ──────────────────────────────────────────────────────── */}
-        <Hero />
-
-        {/* ── Problem ─────────────────────────────────────────────────────── */}
-        <Problem />
-
-        {/* ── How It Works ──────────────────────────────────────────────── */}
-        <HowItWorks />
-
-        {/* ── Operations ──────────────────────────────────────────────── */}
-        <Operations />
-
-        {/* ── Impact Metrics ────────────────────────────────────────────── */}
+const Home = () => (
+  <>
+    <SEO page="home" />
+    <Hero />
+    <CropList />
+    <section className="sec sec--leaf">
+      <div className="wrap">
+        <div className="head">
+          <h2>A basket for every table</h2>
+          <p>Choose one, then have it weekly, fortnightly or monthly.</p>
+        </div>
         <BasketTiers />
-
-        {/* <Coverage /> */}
-
-
-        {/* Components to be uncommented as they are built:
-          <Features />
-          <HowItWorks />
-          <Stats />
-          <Testimonials />
-          <CTA />
-          <Footer />
-        */}
-      </main>
-    </>
-  );
-};
+      </div>
+    </section>
+    <HowItWorks />
+    <Problem />
+    <ClosingCta title="Bring indigenous food back to your table" />
+  </>
+);
 
 export default Home;
